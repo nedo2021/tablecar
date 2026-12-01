@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drafting Table Motors</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#e6ebee;--panel:#f7f9fa;--ink:#1c2b36;--mute:#5b6b76;--line:#c3ced5;--acc:#e4572e;--acc2:#1f8a7d;--bar:#d5dde2;--car:#e4572e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c22;--panel:#1d2830;--ink:#e6edf1;--mute:#93a3ad;--line:#33434d;--acc:#ff7a52;--acc2:#3fc2b2;--bar:#2c3a43}}
+:root[data-theme="dark"]{--bg:#141c22;--panel:#1d2830;--ink:#e6edf1;--mute:#93a3ad;--line:#33434d;--acc:#ff7a52;--acc2:#3fc2b2;--bar:#2c3a43}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Barlow,system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;margin:0;letter-spacing:.01em}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding:18px 20px;background:var(--ink);color:var(--bg)}
+header h1{font-size:30px;color:#fff}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:700 26px "Barlow Condensed",sans-serif;color:#fff}
+.stat span{font-size:12px;color:#aebcc5}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1200px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:22px;margin-bottom:10px}
+.stage{background:var(--bg);border:1px dashed var(--mute);border-radius:3px;padding:6px}
+svg{width:100%;height:auto;display:block}
+#c3d{width:100%;height:300px;display:block;cursor:grab;touch-action:pan-y}
+.hint{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+select,input[type=text],input[type=number]{width:100%;padding:8px;border:1.5px solid var(--ink);border-radius:3px;background:var(--panel);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.extras{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.extras label{display:flex;gap:6px;align-items:center;color:var(--ink);margin:0}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);outline:1.5px solid var(--mute);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink)}
+.bars{margin-top:12px;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:84px 1fr 30px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:9px;background:var(--bar);border-radius:5px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--acc2);text-decoration:none}
+.fit{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.fit div{display:flex;justify-content:space-between;gap:8px}
+button{font:600 15px Barlow,sans-serif;padding:9px 14px;border:1.5px solid var(--ink);border-radius:3px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--bar)}
+button:focus-visible,select:focus-visible,input:focus-visible,.sw:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.primary:hover{filter:brightness(.92)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.car{border-top:1px solid var(--line);padding:12px 0}
+.car:first-of-type{border-top:0}
+.car h3{font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.car small{color:var(--mute)}
+.car .mini{width:120px;float:left;margin-right:12px}
+.log{max-height:230px;overflow:auto;font-size:14px;display:grid;gap:4px}
+.log p{margin:0}.good{color:var(--acc2)}.bad{color:var(--acc)}
+.empty{color:var(--mute)}
+.banner{display:none;padding:12px 16px;background:var(--acc2);color:#fff;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Drafting Table Motors</h1>
+  <div class="stats">
+    <div class="stat"><b id="cash"></b><span>Cash (goal $500,000)</span></div>
+    <div class="stat"><b id="day"></b><span>Day</span></div>
+    <div class="stat"><b id="rep"></b><span>Reputation</span></div>
+    <div class="stat"><b id="sold"></b><span>Cars sold</span></div>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+<main>
+  <section>
+    <div class="panel">
+      <h2>Design a car</h2>
+      <div class="stage"><canvas id="c3d" aria-label="3D car preview. Drag to rotate."></canvas></div><div class="hint">Drag the car to spin it</div>
+      <div class="grid">
+        <div><label for="name">Model name</label><input type="text" id="name" maxlength="22" value="Marlin GT"></div>
+        <div><label for="body">Body</label><select id="body"></select></div>
+        <div><label for="engine">Engine</label><select id="engine"></select></div>
+        <div><label for="chassis">Chassis and tires</label><select id="chassis"></select></div>
+      </div>
+      <div class="extras" id="extras"></div>
+      <div style="margin-top:10px"><label>Paint</label><div class="swatches" id="swatches"></div></div>
+      <div class="bars" id="bars"></div>
+      <div class="fit" id="fit"></div>
+      <div style="margin-top:12px">
+        <label for="price">Sticker price: <b id="pricev"></b> · build cost per car: <b id="costv"></b></label>
+        <input type="range" id="price" min="5000" max="120000" step="500" value="30000">
+      </div>
+      <div class="row"><button class="primary" id="save">Save design (−$3,000 prototype)</button></div>
+    </div>
+  </section>
+  <section>
+    <div class="panel">
+      <h2>Your lineup</h2>
+      <div id="lineup"></div>
+      <div class="row"><button class="primary" id="next">Open showroom for a day</button></div>
+    </div>
+    <div class="panel">
+      <h2>Showroom log</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var P={
+body:[["Hatchback",5500,[3,5,8,5,5]],["Sedan",7500,[4,7,6,7,5]],["Coupe",9500,[7,3,5,4,9]],["SUV",11000,[3,8,3,9,6]],["Pickup",10000,[3,5,2,7,5]]],
+engine:[["1.0 eco three-cylinder",2000,[2,4,9,4,1]],["2.0 turbo four",4500,[6,5,6,5,4]],["3.5 V6",7000,[8,5,3,5,6]],["Electric motor",9000,[7,8,8,5,6]],["5.0 V8",12000,[10,4,1,4,8]]],
+chassis:[["Standard",1500,[4,5,6,5,3]],["Comfort tuned",3000,[3,9,5,6,3]],["Sport tuned",4000,[8,3,5,5,7]],["Reinforced",4500,[3,5,5,10,3]]],
+extra:[["Rear spoiler",1200,[1,0,0,0,3]],["Leather seats",2500,[0,3,0,0,1]],["Airbags and driver assist",3000,[0,0,0,3,0]],["Alloy wheels",1800,[0,0,0,0,2]]]};
+var KEYS=["Speed","Comfort","Economy","Safety","Style"];
+var SEG=[{n:"Budget buyers",w:[.05,.15,.5,.2,.1],base:6000,span:18000,size:5},
+{n:"Families",w:[.05,.35,.2,.35,.05],base:9000,span:36000,size:4},
+{n:"Enthusiasts",w:[.45,.05,0,.1,.4],base:12000,span:60000,size:2}];
+var COLORS=["#e4572e","#1f8a7d","#2f5d9e","#e0b43a","#2b2f36","#d8dde0","#8a3f8f"];
+var S={cash:60000,day:1,rep:1,sold:0,cars:[],log:[],trend:[1,1,1],id:1,over:false};
+var D={body:0,engine:1,chassis:0,extras:[],color:COLORS[0],price:30000};
+try{var raw=localStorage.getItem("dtm-save");if(raw){var o=JSON.parse(raw);if(o&&o.cars)S=o;}}catch(e){}
+function $(i){return document.getElementById(i)}
+function money(n){return (n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US")}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function calc(d){
+ var parts=[P.body[d.body],P.engine[d.engine],P.chassis[d.chassis]],cost=0,s=[0,0,0,0,0],i,j;
+ parts.forEach(function(p){cost+=p[1];for(j=0;j<5;j++)s[j]+=p[2][j]});
+ for(j=0;j<5;j++)s[j]=s[j]/3*10;
+ d.extras.forEach(function(k){var p=P.extra[k];cost+=p[1];for(j=0;j<5;j++)s[j]+=p[2][j]*4});
+ s=s.map(function(v){return clamp(Math.round(v),0,100)});
+ return{cost:cost,stats:s};
+}
+function fair(stats,seg){var sc=0;for(var j=0;j<5;j++)sc+=stats[j]*seg.w[j];return seg.base+sc/100*seg.span}
+function appeal(f,price){return clamp((f/price-.65)*2.2,0,2.2)}
+function carSVG(d,mini){
+ var B=["M40 130 L40 105 Q40 95 55 92 L110 88 Q130 60 170 58 L240 58 Q275 60 295 90 L350 98 Q365 102 365 118 L365 130 Z",
+ "M30 130 L30 108 Q30 98 48 96 L120 90 Q150 62 195 60 L255 60 Q285 64 305 92 L360 98 Q375 104 375 120 L375 130 Z",
+ "M30 130 L30 112 Q32 102 55 98 L140 90 Q175 62 220 62 Q260 64 290 94 L355 100 Q375 106 375 130 Z",
+ "M35 130 L35 95 Q35 85 50 82 L100 78 L125 46 L300 46 Q320 48 330 80 L360 86 Q372 90 372 105 L372 130 Z",
+ "M30 130 L30 100 Q30 92 45 90 L130 86 L155 56 L220 56 L240 86 L370 88 L370 130 Z"];
+ var W=["M118 88 Q135 66 172 64 L238 64 Q268 66 284 88 Z","M128 90 Q155 68 197 66 L252 66 Q278 70 294 90 Z","M148 90 Q178 68 220 68 Q254 70 280 92 Z","M130 78 L146 52 L298 52 Q312 54 320 78 Z","M136 84 L158 62 L216 62 L232 84 Z"];
+ var r=d.chassis==2?27:d.chassis==3?23:25;if(d.extras.indexOf(3)>-1)r+=2;
+ var h='<svg viewBox="0 0 400 170" aria-hidden="true"><line x1="10" y1="'+(135+r)+'" x2="390" y2="'+(135+r)+'" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>';
+ h+='<path d="'+B[d.body]+'" fill="'+d.color+'" stroke="#1c2b36" stroke-width="3" transform="translate(0,'+(r-25)*-0+')"/>';
+ h+='<path d="'+W[d.body]+'" fill="#bcd6e3" stroke="#1c2b36" stroke-width="2.5"/>';
+ if(d.extras.indexOf(0)>-1)h+='<path d="M338 '+(d.body==4?84:92)+' h34 v6 h-34z" fill="#1c2b36"/>';
+ [100,300].forEach(function(x){h+='<circle cx="'+x+'" cy="135" r="'+r+'" fill="#1c2b36"/><circle cx="'+x+'" cy="135" r="'+(r*.55)+'" fill="'+(d.extras.indexOf(3)>-1?"#dfe6ea":"#8a98a2")+'"/>'});
+ return h+'</svg>';
+}
+var T={ok:typeof THREE!=="undefined",th:.6,drag:false};
+var PR=[
+{p:[[-2,.35],[-2,.85],[-1.9,.95],[-.9,1],[-.5,1.5],[.7,1.5],[1.3,1],[2,.9],[2.1,.7],[2.1,.35]],w:[[-.85,1.03],[-.5,1.45],[.65,1.45],[1.15,1.03]],sy:1.0},
+{p:[[-2.2,.35],[-2.2,.95],[-1.2,1],[-.7,1.5],[.6,1.5],[1.2,1],[2.1,.92],[2.2,.7],[2.2,.35]],w:[[-.65,1.03],[-.45,1.45],[.55,1.45],[1.1,1.03]],sy:1.0},
+{p:[[-2.1,.3],[-2.1,.85],[-1,.95],[-.3,1.35],[.5,1.35],[1.3,.9],[2.15,.8],[2.2,.55],[2.2,.3]],w:[[-.25,.98],[-.1,1.3],[.45,1.3],[1.05,.98]],sy:.95},
+{p:[[-2.1,.45],[-2.1,1.5],[-1.8,1.65],[.7,1.7],[1.3,1.1],[2.1,1],[2.2,.8],[2.2,.45]],w:[[-1.6,1.15],[-1.6,1.6],[.65,1.62],[1.15,1.15]],sy:1.6},
+{p:[[-2.3,.45],[-2.3,1.05],[-.6,1.05],[-.5,1.65],[.5,1.65],[.8,1.1],[2.2,1],[2.3,.8],[2.3,.45]],w:[[-.45,1.12],[-.4,1.58],[.45,1.58],[.7,1.12]],sy:1.1}];
+function shp(pts){var s=new THREE.Shape();pts.forEach(function(q,i){i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1])});return s}
+function init3D(){
+ T.init=true;var cv=$("c3d");
+ T.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});T.r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ T.s=new THREE.Scene();T.cam=new THREE.PerspectiveCamera(35,1,.1,60);
+ T.s.add(new THREE.HemisphereLight(0xffffff,0x556677,.85));
+ var dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,8,5);T.s.add(dl);
+ var tt=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,.08,48),new THREE.MeshStandardMaterial({color:0x2a3a46,roughness:.8}));tt.position.y=-.04;T.s.add(tt);
+ T.car=new THREE.Group();T.s.add(T.car);
+ var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,lx=0,w0=0,h0=0;
+ cv.addEventListener("pointerdown",function(e){T.drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+ cv.addEventListener("pointermove",function(e){if(T.drag){T.th-=(e.clientX-lx)*.012;lx=e.clientX}});
+ cv.addEventListener("pointerup",function(){T.drag=false;cv.style.cursor="grab"});
+ (function loop(){
+  var w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&(w!==w0||h!==h0)){w0=w;h0=h;T.r.setSize(w,h,false);T.cam.aspect=w/h;T.cam.updateProjectionMatrix()}
+  if(!T.drag&&!rm)T.th+=.006;
+  T.cam.position.set(Math.cos(T.th)*8.2,2.8,Math.sin(T.th)*8.2);T.cam.lookAt(0,.75,0);
+  T.r.render(T.s,T.cam);requestAnimationFrame(loop);
+ })();
+}
+function build3D(d){
+ if(!T.ok)return;
+ if(!T.init)init3D();
+ var key=[d.body,d.engine,d.chassis,d.extras.join(),d.color].join("|");
+ if(T.key===key)return;T.key=key;
+ var g=T.car;while(g.children.length)g.remove(g.children[0]);
+ var pr=PR[d.body],paint=new THREE.MeshStandardMaterial({color:d.color,metalness:.55,roughness:.3});
+ var bg=new THREE.ExtrudeGeometry(shp(pr.p),{depth:1.7,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:2});bg.translate(0,0,-.85);
+ g.add(new THREE.Mesh(bg,paint));
+ var wg=new THREE.ExtrudeGeometry(shp(pr.w),{depth:1.9,bevelEnabled:false});wg.translate(0,0,-.95);
+ g.add(new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x16222b,metalness:.8,roughness:.1})));
+ var xs=pr.p.map(function(q){return q[0]}),fx=Math.max.apply(null,xs)+.08,rx=Math.min.apply(null,xs)-.08;
+ var lm=new THREE.MeshBasicMaterial({color:0xfff2c0}),tm=new THREE.MeshBasicMaterial({color:0xd8261c});
+ [-.6,.6].forEach(function(z){var a=new THREE.Mesh(new THREE.BoxGeometry(.06,.14,.34),lm);a.position.set(fx,.72,z);g.add(a);var b=new THREE.Mesh(new THREE.BoxGeometry(.06,.14,.34),tm);b.position.set(rx,.72,z);g.add(b)});
+ var r=d.chassis==2?.5:d.chassis==3?.46:.44;if(d.extras.indexOf(3)>-1)r+=.04;
+ var tire=new THREE.MeshStandardMaterial({color:0x14181b,roughness:.9}),rim=new THREE.MeshStandardMaterial({color:d.extras.indexOf(3)>-1?0xe8eef2:0x8a98a2,metalness:.8,roughness:.3});
+ [-1.3,1.3].forEach(function(x){[-.9,.9].forEach(function(z){
+  var t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.34,28),tire);t.rotation.x=Math.PI/2;t.position.set(x,r,z);g.add(t);
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r*.62,r*.62,.36,16),rim);m.rotation.x=Math.PI/2;m.position.set(x,r,z);g.add(m)})});
+ if(d.extras.indexOf(0)>-1){
+  var sp=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,1.7),new THREE.MeshStandardMaterial({color:0x1c2b36}));sp.position.set(rx+.1,pr.sy+.3,0);g.add(sp);
+  [-.6,.6].forEach(function(z){var st=new THREE.Mesh(new THREE.BoxGeometry(.07,.3,.07),new THREE.MeshStandardMaterial({color:0x1c2b36}));st.position.set(rx+.1,pr.sy+.15,z);g.add(st)});
+ }
+}
+function render(){
+ var c=calc(D);
+ build3D(D);
+ $("bars").innerHTML=KEYS.map(function(k,i){return '<div class="bar"><span>'+k+'</span><i><u style="width:'+c.stats[i]+'%"></u></i><b>'+c.stats[i]+'</b></div>'}).join("");
+ $("fit").innerHTML='<b>What each buyer group would pay for this car</b>'+SEG.map(function(s){var f=fair(c.stats,s),a=appeal(f,D.price);
+  return '<div><span>'+s.n+'</span><span>'+money(f)+' · <span class="'+(a>.9?"good":a>0?"":"bad")+'">'+(a>1.2?"will love it":a>.7?"interested":a>0?"hesitant":"won’t buy")+'</span></span></div>'}).join("");
+ $("pricev").textContent=money(D.price);$("costv").textContent=money(c.cost);
+ $("cash").textContent=money(S.cash);$("day").textContent=S.day;$("rep").textContent=S.rep.toFixed(2)+"×";$("sold").textContent=S.sold;
+ $("save").disabled=S.cash<3000||S.over;$("next").disabled=S.over;
+ var L=$("lineup");
+ L.innerHTML=S.cars.length?"":'<p class="empty">No designs yet. Build one on the left and save it.</p>';
+ S.cars.forEach(function(car){
+  var el=document.createElement("div");el.className="car";
+  var m=document.createElement("div");m.className="mini";m.innerHTML=carSVG(car);
+  var cc=calc(car);
+  el.appendChild(m);
+  var t=document.createElement("div");
+  t.innerHTML='<h3><span>'+esc(car.name)+'</span><span>'+money(car.price)+'</span></h3><small>'+P.body[car.body][0]+' · '+P.engine[car.engine][0]+'<br>In stock: <b>'+car.stock+'</b> · Sold: '+car.sold+' · Cost each: '+money(cc.cost)+'</small>';
+  el.appendChild(t);
+  var row=document.createElement("div");row.className="row";row.style.clear="both";
+  [1,5,10].forEach(function(n){var b=document.createElement("button");b.textContent="Build "+n+" ("+money(cc.cost*n)+")";b.disabled=S.cash<cc.cost*n||S.over;b.onclick=function(){S.cash-=cc.cost*n;car.stock+=n;save();render()};row.appendChild(b)});
+  var pr=document.createElement("input");pr.type="number";pr.value=car.price;pr.step=500;pr.style.width="110px";pr.setAttribute("aria-label","Price for "+car.name);
+  pr.onchange=function(){car.price=clamp(+pr.value||car.price,3000,200000);save();render()};row.appendChild(pr);
+  var del=document.createElement("button");del.textContent="Retire";del.disabled=car.stock>0;del.title=car.stock>0?"Sell remaining stock first":"";del.onclick=function(){S.cars=S.cars.filter(function(x){return x!==car});save();render()};row.appendChild(del);
+  el.appendChild(row);L.appendChild(el);
+ });
+ $("log").innerHTML=S.log.slice(0,40).map(function(l){return '<p class="'+(l.c||"")+'">'+l.t+'</p>'}).join("")||'<p class="empty">Sales will appear here.</p>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function logp(t,c){S.log.unshift({t:t,c:c})}
+function save(){try{localStorage.setItem("dtm-save",JSON.stringify(S))}catch(e){}}
+function nextDay(){
+ var d=S.day,total=0,sumA=0,nA=0,rent=400;
+ var trendNames=SEG.map(function(s,i){return S.trend[i]});
+ S.cars.forEach(function(c){c._u=0});
+ SEG.forEach(function(seg,i){
+  var ap=S.cars.map(function(c){return appeal(fair(calc(c).stats,seg),c.price)});
+  var sum=ap.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,ap.concat([0]));
+  if(sum<=0)return;
+  var demand=seg.size*S.trend[i]*mx*S.rep;
+  S.cars.forEach(function(c,k){var u=ap[k]/sum*demand;u=Math.floor(u)+(Math.random()<u%1?1:0);c._u+=u;if(u>0){sumA+=ap[k]*u;nA+=u}});
+ });
+ S.cars.forEach(function(c){
+  var u=Math.min(c._u,c.stock);
+  if(u>0){c.stock-=u;c.sold+=u;S.cash+=u*c.price;S.sold+=u;total+=u*c.price;logp("Day "+d+": sold "+u+" × "+esc(c.name)+" for "+money(u*c.price),"good")}
+  else if(c._u>0)logp("Day "+d+": buyers wanted "+esc(c.name)+" but you were out of stock","bad");
+  delete c._u;
+ });
+ if(!total)logp("Day "+d+": no sales. "+(S.cars.length?"Check prices and stock.":"Save a design first."),"bad");
+ if(nA)S.rep=clamp(S.rep+(sumA/nA-.9)*.03,.7,1.5);
+ S.cash-=rent;logp("Day "+d+": shop costs "+money(rent));
+ S.day++;
+ S.trend=SEG.map(function(){return +(.6+Math.random()*.9).toFixed(2)});
+ var hot=S.trend.indexOf(Math.max.apply(null,S.trend));
+ logp("Day "+S.day+" forecast: "+SEG[hot].n+" are shopping more than usual.");
+ var stock=S.cars.reduce(function(a,c){return a+c.stock},0);
+ if(S.cash<0&&!stock){S.over=true;banner("Out of money and out of cars. Reload the page after clearing storage, or press Reset.",true)}
+ if(S.cash>=500000&&!S.won){S.won=true;banner("You hit $500,000 on day "+(S.day-1)+". Your company is a success. Keep going if you like.")}
+ save();render();
+}
+function banner(t,bad){var b=$("banner");b.textContent=t;b.style.display="block";b.style.background=bad?"var(--acc)":"var(--acc2)"}
+function fill(id,arr){$(id).innerHTML=arr.map(function(p,i){return '<option value="'+i+'">'+p[0]+" ("+money(p[1])+")</option>"}).join("")}
+fill("body",P.body);fill("engine",P.engine);fill("chassis",P.chassis);
+$("body").value=D.body;$("engine").value=D.engine;$("chassis").value=D.chassis;
+["body","engine","chassis"].forEach(function(k){$(k).onchange=function(){D[k]=+$(k).value;render()}});
+$("extras").innerHTML=P.extra.map(function(p,i){return '<label><input type="checkbox" data-i="'+i+'">'+p[0]+" ("+money(p[1])+")</label>"}).join("");
+$("extras").onchange=function(){D.extras=[].slice.call(document.querySelectorAll("#extras input:checked")).map(function(x){return +x.dataset.i});render()};
+$("swatches").innerHTML=COLORS.map(function(c){return '<button class="sw" style="background:'+c+'" data-c="'+c+'" aria-label="Paint '+c+'" aria-pressed="'+(c==D.color)+'"></button>'}).join("");
+$("swatches").onclick=function(e){var c=e.target.dataset&&e.target.dataset.c;if(!c)return;D.color=c;[].forEach.call(document.querySelectorAll(".sw"),function(b){b.setAttribute("aria-pressed",b.dataset.c==c)});render()};
+$("price").oninput=function(){D.price=+$("price").value;render()};
+$("save").onclick=function(){
+ var n=$("name").value.trim()||"Untitled";
+ S.cash-=3000;
+ S.cars.push({id:S.id++,name:n,body:D.body,engine:D.engine,chassis:D.chassis,extras:D.extras.slice(),color:D.color,price:D.price,stock:0,sold:0});
+ logp("Prototype of the "+esc(n)+" approved. Build some cars to sell.","good");
+ save();render();
+};
+$("next").onclick=nextDay;
+logp("Welcome. Design a car, save it, build a few, then open the showroom.");
+render();
+})();
+</script>
+</body>
+</html>
